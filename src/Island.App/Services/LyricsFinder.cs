@@ -13,12 +13,20 @@ sealed class LyricsFinder
 
     public LyricsFinder() => http.DefaultRequestHeaders.UserAgent.ParseAdd("Islet/" + About.Version);
 
-    public async Task<LyricSheet?> Find(Track track)
+#if PROBE
+    public static int Breaks;
+#endif
+
+    /// <returns>Whether there was an answer, and the lyrics if the song has any.</returns>
+    public async Task<(bool Answered, LyricSheet? Sheet)> Find(Track track)
     {
         var (title, artist) = SongName.Clean(track.Title, track.Artist);
-        if (!SongName.IsWorthLookingUp(title, artist, track.Length)) return null;
+        if (!SongName.IsWorthLookingUp(title, artist, track.Length)) return (true, null);
         var key = $"{artist}\n{title}\n{track.Length:0}";
-        if (found.TryGetValue(key, out var known)) return known;
+        if (found.TryGetValue(key, out var known)) return (true, known);
+#if PROBE
+        Console.WriteLine($"asks for the lyrics of {title}, {(Breaks > 0 ? "no network" : "network")}"); if (Breaks-- > 0) return (false, null);
+#endif
         try
         {
             string E(string s) => Uri.EscapeDataString(s);
@@ -26,16 +34,16 @@ sealed class LyricsFinder
             LyricSheet? sheet = null;
             using (var exact = await http.GetAsync($"get?track_name={E(title)}&artist_name={E(artist)}&album_name={E(track.Album)}&duration={length}"))
                 if (exact.IsSuccessStatusCode) sheet = LyricSheet.FromSong(await exact.Content.ReadAsStringAsync());
-                else if (exact.StatusCode != HttpStatusCode.NotFound && exact.StatusCode != HttpStatusCode.BadRequest) return null;
+                else if (exact.StatusCode != HttpStatusCode.NotFound && exact.StatusCode != HttpStatusCode.BadRequest) return (false, null);
             if (sheet == null)
             {
                 using var search = await http.GetAsync($"search?track_name={E(title)}&artist_name={E(artist)}");
-                if (!search.IsSuccessStatusCode) return null;
+                if (!search.IsSuccessStatusCode) return (false, null);
                 sheet = LyricSheet.FromSearch(await search.Content.ReadAsStringAsync(), track.Length);
             }
             if (found.Count > 60) found.Clear();
-            return found[key] = sheet;
+            found[key] = sheet; return (true, sheet);
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { return null; }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { return (false, null); }
     }
 }

@@ -66,8 +66,14 @@ sealed partial class IslandWindow
 #if PROBE
         if (Sheet != null) { Sing(Sheet); return; }
 #endif
-        var sheet = await finder.Find(track); if (key != sung) return; Sing(sheet); if (sheet != null) { board.Follow(media.Position, true); Render(Move.Open); }
+        foreach (int wait in LyricWaits)
+        {
+            if (wait > 0) await Task.Delay(wait * 1000); if (key != sung) return; var (answered, sheet) = await finder.Find(track); if (key != sung) return; if (!answered) continue;
+            Sing(sheet); if (sheet != null) { board.Follow(media.Position, true); Render(Move.Open); } return;
+        }
     }
+    /// <summary>Without an answer the lyrics are asked for again after so many seconds, as long as the song goes on.</summary>
+    static readonly int[] LyricWaits = [0, 4, 15, 45, 90];
 #if PROBE
     public LyricSheet? Sheet;
 #endif

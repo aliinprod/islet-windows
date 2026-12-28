@@ -51,6 +51,7 @@ sealed partial class IslandWindow
             case "hello": Show(Activity.Hello, 5000); break;
             case "loads": Loads([.. a.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select((n, i) => new Services.Loading($"C:\\x\\film {i}.mkv.crdownload", i == 0 ? "film.mkv" : null, long.Parse(n)))]); break;
             case "battery": _ = Task.Run(async () => { foreach (var o in sound.Outputs()) Console.WriteLine($"output {(o.IsHeadphones ? "headphones" : "other")}: device id {(o.Device == default ? "missing" : "read")}, battery {(await o.Battery())?.ToString() ?? "not reported"}"); }); break;
+            case "offline": Sheet = null; Services.LyricsFinder.Breaks = int.Parse(a); break;
             case "type": Turn(Island.Core.Page.Search); field.Text = a; break;
             case "words": field.Text = a; break;
             case "finds": Console.WriteLine($"found {found.Count}: " + string.Join(" | ", found.Select(f => $"{f.Title} / {f.Detail} -> {f.Link}")) + $" note='{searchNote.Text}' covers={finds.Children.OfType<Tap>().Count(t => ((System.Windows.Controls.Border)((System.Windows.Controls.StackPanel)((System.Windows.Controls.Grid)t.Content).Children[1]).Children[0]).Child == null)} active={IsActive} typing={field.IsKeyboardFocused}"); break;
