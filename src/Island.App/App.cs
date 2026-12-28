@@ -10,7 +10,7 @@ namespace Island.App;
 sealed partial class App : Application
 {
 #if PROBE
-    static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "test-data", Environment.ProcessId.ToString());
+    static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "test-data", Environment.GetEnvironmentVariable("ISLET_TEST") ?? Environment.ProcessId.ToString());
 #else
     static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Islet");
 #endif

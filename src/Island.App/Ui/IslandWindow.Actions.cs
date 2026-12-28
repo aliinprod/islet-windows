@@ -32,7 +32,14 @@ sealed partial class IslandWindow
         root.MouseLeftButtonDown += Press; root.MouseMove += Drag; root.MouseLeftButtonUp += Release; root.LostMouseCapture += (_, _) => { if (state.Pull != null) EndPull(); pressed = false; };
         root.MouseRightButtonUp += (_, e) => { e.Handled = true; hover.Clear(); ShowMenu(); };
         DragOver += Over; DragEnter += Over; DragLeave += (_, _) => { if (state.Drop is Zone.Share or Zone.Shelf) { state.Drop = Zone.None; Render(Move.Flash); } }; Drop += Take;
-        prefs.Shelf.RemoveAll(f => !Exists(f)); ApplyPrefs(); ShowCover(); ShowShelf(); state.Open = null; Render(Move.Open); TrackChanged(); BeginExtras();
+        prefs.Shelf.RemoveAll(f => !Exists(f)); ApplyPrefs(); ShowCover(); ShowShelf(); state.Open = null; state.Clock = Countdown.Resume(prefs.Clock, DateTime.UtcNow); keepsClock = true; Render(Move.Open); TrackChanged(); BeginExtras();
+    }
+
+    bool keepsClock;
+    void KeepClock()
+    {
+        if (!keepsClock) return; var now = DateTime.UtcNow; var kept = state.Clock?.Keep(now); if (kept == null ? prefs.Clock == null : kept.IsAsGoodAs(prefs.Clock, now)) return;
+        prefs.Clock = kept; SaveAsked?.Invoke();
     }
 
     static bool Exists(string f) => File.Exists(f) || Directory.Exists(f);

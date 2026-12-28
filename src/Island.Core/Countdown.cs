@@ -11,6 +11,16 @@ public sealed class Countdown
     public static Countdown Minutes(int minutes) => new(false, minutes * 60);
     public static Countdown Stopwatch() => new(true, 0);
 
+    public KeptClock Keep(DateTime now) => new(IsUp, IsPaused, Total, Seconds, now);
+
+    /// <summary>The clock as it would be by now had Islet never been closed. A timer that ran out long ago is gone.</summary>
+    public static Countdown? Resume(KeptClock? kept, DateTime now)
+    {
+        if (kept == null || !double.IsFinite(kept.Seconds) || !double.IsFinite(kept.Total) || kept.Seconds < 0 || kept.Total < 0) return null;
+        double away = Math.Max(0, (now - kept.At).TotalSeconds), left = kept.SecondsAt(now); if (!kept.IsUp && !kept.IsPaused && left < -600 || !kept.IsPaused && away > 86400) return null;
+        return new(kept.IsUp, Math.Max(0, left)) { Total = kept.Total, IsPaused = kept.IsPaused };
+    }
+
     public bool Advance(double seconds)
     {
         if (IsPaused) return false;
@@ -20,6 +30,13 @@ public sealed class Countdown
 
     public void AddMinute() { Seconds += 60; Total = Math.Max(Total + 60, Seconds); }
     public double Left => IsUp || Total <= 0 ? 0 : Seconds / Total;
+}
+
+/// <summary>A clock as it's written down, for the next start.</summary>
+public sealed record KeptClock(bool IsUp, bool IsPaused, double Total, double Seconds, DateTime At)
+{
+    internal double SecondsAt(DateTime now) => IsPaused ? Seconds : Seconds + (IsUp ? 1 : -1) * Math.Max(0, (now - At).TotalSeconds);
+    public bool IsAsGoodAs(KeptClock? other, DateTime now) => other != null && other.IsUp == IsUp && other.IsPaused == IsPaused && other.Total == Total && Math.Abs(other.SecondsAt(now) - SecondsAt(now)) < 2;
 }
 
 public static class TimerStops

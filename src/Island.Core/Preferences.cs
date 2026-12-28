@@ -21,6 +21,8 @@ public sealed class Preferences
     /// <summary>0 is as large as on a Mac, 2 is the largest.</summary>
     public int Size { get; set; }
     public string? Player { get; set; }
+    /// <summary>A timer or stopwatch that was running.</summary>
+    public KeptClock? Clock { get; set; }
     public List<string> KnownPlayers { get; set; } = [];
     public List<string> Shelf { get; set; } = [];
 

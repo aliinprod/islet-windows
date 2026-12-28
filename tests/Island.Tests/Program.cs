@@ -48,6 +48,10 @@ foreach (var (name, px) in new[] { ("white", Fill(new Rgb(250, 249, 246))), ("sk
 }
 Is("tone doesn't flip back and forth", Tint.ForIsland(Fill(new Rgb(150, 150, 150)), true).IsLight, true); Is("tone from the other side", Tint.ForIsland(Fill(new Rgb(150, 150, 150)), false).IsLight, false);
 
+var noon = new DateTime(2026, 12, 29, 12, 0, 0, DateTimeKind.Utc); var tea = Countdown.Minutes(5); tea.Advance(60); var note = tea.Keep(noon);
+Near("a timer goes on after a restart", Countdown.Resume(note, noon.AddSeconds(100))!.Seconds, 140); Near("its ring as well", Countdown.Resume(note, noon.AddSeconds(90))!.Left, .5); Is("it rings if it just ran out", Countdown.Resume(note, noon.AddMinutes(9))!.Advance(.1), true); Is("not hours later", Countdown.Resume(note, noon.AddHours(3)), null);
+tea.IsPaused = true; Near("a paused one waits", Countdown.Resume(tea.Keep(noon), noon.AddDays(3))!.Seconds, 240); up.IsPaused = false; Near("so does the stopwatch go on", Countdown.Resume(up.Keep(noon), noon.AddSeconds(10))!.Seconds, 71.25); Is("nothing kept", Countdown.Resume(null, noon), null);
+Is("written down only when it changes", (note.IsAsGoodAs(tea.Keep(noon), noon), (tea.Keep(noon) with { IsPaused = false, Seconds = 200 }).IsAsGoodAs(note, noon.AddSeconds(0)), (note with { At = noon.AddSeconds(30), Seconds = 210 }).IsAsGoodAs(note, noon.AddSeconds(30))), (false, false, true));
 string Lrc(string words, string length) => $$"""{"duration":{{length}},"syncedLyrics":{{(words == "" ? "null" : $"\"[00:01.00]{words}\"")}}}""";
 Is("lyrics of one song", LyricSheet.FromSong(Lrc("hello there", "200"))!.Lines[0].Text, "hello there"); Is("a song without lyrics", LyricSheet.FromSong(Lrc("", "200")), null); Is("no answer at all", (LyricSheet.FromSong("<html>"), LyricSheet.FromSearch("<html>", 200), LyricSheet.FromSearch("{}", 200)), (null, null, null));
 Is("the closest length wins", LyricSheet.FromSearch($"[{Lrc("far", "203")},{Lrc("", "200")},{Lrc("near", "201.5")},{Lrc("other", "260")}]", 200)!.Lines[0].Text, "near"); Is("another recording isn't taken", LyricSheet.FromSearch($"[{Lrc("live", "206")},5,null]", 200), null);

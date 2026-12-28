@@ -223,7 +223,7 @@ sealed partial class IslandWindow : Window
 
     void Render(Move how)
     {
-        string face = Face(); digits.Set(face, state.Clock is { IsUp: false } && state.Pull == null);
+        KeepClock(); string face = Face(); digits.Set(face, state.Clock is { IsUp: false } && state.Pull == null);
         var mode = state.Mode; digits.IsSmall = mode is not (Mode.Open or Mode.Winding);
         layout = new(state, digits.Wide(), languages.Width + 28 + 28 + 14);
         w.Aim(layout.W, how); h.Aim(layout.H, how); garland.Push(layout.W); ear.Aim(layout.Ear, how); round.Aim(layout.Radius, how);
