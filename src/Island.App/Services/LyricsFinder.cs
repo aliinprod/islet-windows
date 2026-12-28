@@ -8,10 +8,9 @@ namespace Island.App.Services;
 
 sealed class LyricsFinder
 {
-    readonly HttpClient http = new() { BaseAddress = new("https://lrclib.net/api/"), Timeout = TimeSpan.FromSeconds(15) };
+    const string Home = "https://lrclib.net/api/";
     readonly Dictionary<string, LyricSheet?> found = [];
 
-    public LyricsFinder() => http.DefaultRequestHeaders.UserAgent.ParseAdd("Islet/" + About.Version);
 
 #if PROBE
     public static int Breaks;
@@ -32,12 +31,12 @@ sealed class LyricsFinder
             string E(string s) => Uri.EscapeDataString(s);
             var length = Math.Round(track.Length).ToString(CultureInfo.InvariantCulture);
             LyricSheet? sheet = null;
-            using (var exact = await http.GetAsync($"get?track_name={E(title)}&artist_name={E(artist)}&album_name={E(track.Album)}&duration={length}"))
+            using (var exact = await Web.Ask($"{Home}get?track_name={E(title)}&artist_name={E(artist)}&album_name={E(track.Album)}&duration={length}"))
                 if (exact.IsSuccessStatusCode) sheet = LyricSheet.FromSong(await exact.Content.ReadAsStringAsync());
                 else if (exact.StatusCode != HttpStatusCode.NotFound && exact.StatusCode != HttpStatusCode.BadRequest) return (false, null);
             if (sheet == null)
             {
-                using var search = await http.GetAsync($"search?track_name={E(title)}&artist_name={E(artist)}");
+                using var search = await Web.Ask($"{Home}search?track_name={E(title)}&artist_name={E(artist)}");
                 if (!search.IsSuccessStatusCode) return (false, null);
                 sheet = LyricSheet.FromSearch(await search.Content.ReadAsStringAsync(), track.Length);
             }
