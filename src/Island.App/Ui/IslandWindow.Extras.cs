@@ -188,11 +188,33 @@ sealed partial class IslandWindow
     {
         if (coming != null) return; var before = media.Track; if (media.IsPlaying && !f.IsArtist && before != null && before.Title == f.Title && f.Detail.StartsWith(before.Artist.Split(',')[0], StringComparison.OrdinalIgnoreCase)) { Turn(Page.Music); return; }
         coming = f; int n = found.IndexOf(f); Wait(n, true); bool played = media.IsPlaying;
-        bool Heard() => media.IsPlaying && media.Track is { } t && (f.Place != null ? t != before || !played : f.IsArtist ? t != before && t.Artist.Contains(f.Title, StringComparison.OrdinalIgnoreCase) : t.Title.StartsWith(f.Name, StringComparison.OrdinalIgnoreCase));
+        bool Heard() => media.IsPlaying && media.Track is { } t && (!played || t.Title != before?.Title || t.Artist != before.Artist);
         bool plays = await YandexPlayer.Play(f, handle, () => Dispatcher.Invoke(Heard)); coming = null; Wait(n, false);
         if (!plays) { if (state.Open == Page.Search) Close(); Word("x", "Yandex Music didn't play it"); }
         else if (state.Open == Page.Search) { Turn(Page.Music); heldUntil = Environment.TickCount64 + 2500; }
     }
+
+    // The heart. Yandex Music alone knows what's liked, so it's asked once the island has been open for a moment.
+
+    Tap heart = null!; Glyph heartIcon = null!; readonly Delay asksHeart = new();
+    string? heartOf; bool? liked; long heartAt; bool heartWaits; int heartTurn;
+    string? Hearted => media.Track is { App: YandexPlayer.App } t ? $"{t.Title}\n{t.Artist}" : null;
+
+    void ShowHeart()
+    {
+        var of = Hearted; if (of != heartOf) { heartOf = of; liked = null; heartAt = 0; }
+        heart.Show(of != null); heartIcon.Icon = liked == true ? "heart" : "heart-off"; heartIcon.Brush = liked == true ? Theme.Red : Theme.Text; heart.IsQuiet = liked != true;
+        if (of == null || state.Open != Page.Music) { asksHeart.Clear(); heartWaits = false; }
+        else if (!heartWaits && (heartAt == 0 || Environment.TickCount64 > heartAt)) { heartWaits = true; asksHeart.Set(650, () => { heartWaits = false; AskHeart(null); }); }
+    }
+
+    async void AskHeart(bool? wanted)
+    {
+        var of = heartOf; if (of == null) return; int turn = ++heartTurn; heartAt = Environment.TickCount64 + 30000; var now = await YandexPlayer.Like(wanted, handle); if (of != heartOf || turn != heartTurn || wanted == null && now == null) return;
+        if (wanted != null && now != wanted) Word("x", "Yandex Music didn't change it"); liked = now ?? !wanted; heartAt = Environment.TickCount64 + 300000; ShowHeart();
+    }
+
+    void Like() { if (heartOf == null) return; asksHeart.Clear(); heartWaits = false; bool want = liked != true; liked = want; AskHeart(want); ShowHeart(); }
 
     void Wait(int n, bool waits)
     {

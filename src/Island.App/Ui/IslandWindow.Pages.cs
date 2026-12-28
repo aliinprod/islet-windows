@@ -61,9 +61,10 @@ sealed partial class IslandWindow
         scrub.Moving += v => { if (media.Track is { } t) ShowTime(v * t.Length); }; scrub.Dropped += v => { if (media.Track is { } t) SeekTo(v * t.Length); Settle(); };
         playIcon = new("pause", 31, T.Text); pinIcon = new("quote", 19, T.Text); outIcon = new("vol", 19, T.Text);
         pin = new(pinIcon, 34, 34, 17, null, T.Fill, "Lyrics in the island", () => { prefs.PinsLyrics = !prefs.PinsLyrics; PrefsChanged?.Invoke(); }) { Deep = .86, IsQuiet = true };
+        heart = new(heartIcon = new("heart-off", 19, T.Text), 34, 34, 17, null, T.Fill, "Like in Yandex Music", Like) { Deep = .8, IsQuiet = true };
         board = new(T, W, 116); board.Chosen += s => { if (!moved) SeekTo(s); };
         Put("player", Look.Page(W, 306, title.At(130, 47, 290), artist.At(130, 70, 290), passed.At(32, 111, 40), scrub.At(75, 107, W - 150), left.At(W - 72, 111, 40),
-            pin.At(24, 138), Small("prev", 25, "Previous", () => { media.Previous(); }, 46, 40).At(W / 2 - 23 - 62, 135), new Tap(playIcon, 46, 40, 20, null, T.Fill, "Play or pause", TogglePlay) { Deep = .86 }.At(W / 2 - 23, 135), Small("next", 25, "Next", () => { media.Next(); }, 46, 40).At(W / 2 - 23 + 62, 135),
+            pin.At(24, 138), heart.At(60, 138), Small("prev", 25, "Previous", () => { media.Previous(); }, 46, 40).At(W / 2 - 23 - 62, 135), new Tap(playIcon, 46, 40, 20, null, T.Fill, "Play or pause", TogglePlay) { Deep = .86 }.At(W / 2 - 23, 135), Small("next", 25, "Next", () => { media.Next(); }, 46, 40).At(W / 2 - 23 + 62, 135),
             new Tap(outIcon, 34, 34, 17, null, T.Fill, "Sound output", ShowOutputs) { Deep = .86, IsQuiet = true }.At(W - 58, 138), board.At(0, 180)), W);
 
         nothing = Look.Text("Play something in any app", 14, T.Text, null, .78);
@@ -162,7 +163,7 @@ sealed partial class IslandWindow
         bool isCall = state.Call is { IsOver: false }; callTab.Show(isCall); timerTab.Show(state.ShowsTimerTab); shelfTab.Show(prefs.HasShelf); timerTabIcon.Brush = state.Clock != null ? Theme.OrangeInk : Theme.Text;
         callTab.IsQuiet = state.Open != Page.Call; timerTab.IsQuiet = state.Open != Page.Timer; shelfTab.IsQuiet = state.Open != Page.Shelf;
         count.Text = prefs.Shelf.Count.ToString(); countPlate.Show(prefs.Shelf.Count > 0);
-        playIcon.Icon = media.IsPlaying ? "pause" : "play"; pinIcon.Icon = prefs.PinsLyrics ? "quote-on" : "quote"; pin.IsQuiet = !prefs.PinsLyrics; pin.Show(state.HasLyrics); outIcon.Icon = sound.Output?.IsHeadphones == true ? "ears" : "vol"; scrub.IsEnabled = media.CanSeek;
+        playIcon.Icon = media.IsPlaying ? "pause" : "play"; pinIcon.Icon = prefs.PinsLyrics ? "quote-on" : "quote"; pin.IsQuiet = !prefs.PinsLyrics; pin.Show(state.HasLyrics); ShowHeart(); outIcon.Icon = sound.Output?.IsHeadphones == true ? "ears" : "vol"; scrub.IsEnabled = media.CanSeek;
         if (state.Call is { } c)
         {
             foreach (var (plate, icon) in new[] { (micPlate, micIcon), (smallMicPlate, smallMicIcon) }) { plate.Background = c.IsMuted ? Theme.Red : Theme.Fill2; icon.Icon = c.IsMuted ? "micoff" : "mic"; icon.Brush = c.IsMuted ? Theme.White : Theme.Text; }

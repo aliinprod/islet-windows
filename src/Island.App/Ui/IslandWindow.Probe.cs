@@ -44,6 +44,8 @@ sealed partial class IslandWindow
             case "claudeswitch": Console.WriteLine($"claude switch {a}: done {Services.ClaudeLine.Turn(a == "on")}, now on {Services.ClaudeLine.IsOn}"); break;
             case "favorites": Play(Found.Favorites); break;
             case "vibe": Play(Found.Vibe); break;
+            case "like": Like(); break;
+            case "liked": Console.WriteLine($"{a}: liked {liked?.ToString() ?? "unknown"}, icon {heartIcon.Icon}, shown {heart.IsVisible}"); break;
             case "heard": Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out var fp); Console.WriteLine($"{a}: in front {(fp == Environment.ProcessId ? "the island" : System.Diagnostics.Process.GetProcessById((int)fp).ProcessName is var fn && fn.All(char.IsAscii) ? fn : "Yandex Music")}, playing {media.IsPlaying}, the chosen song {(found.Count > 0 && media.Track is { } mt && mt.Title.StartsWith(found[chosen].Name, StringComparison.OrdinalIgnoreCase))}, page {state.Open}, note '{wordText.Text}'"); break;
             case "idle": Console.WriteLine($"nobody has touched the PC for {Native.Idle:0} s"); break;
             case "hello": Show(Activity.Hello, 5000); break;
