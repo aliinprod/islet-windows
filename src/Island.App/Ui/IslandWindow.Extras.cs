@@ -164,9 +164,13 @@ sealed partial class IslandWindow
 
     void Typed()
     {
-        searchTip.Show(field.Text.Length == 0); looking?.Cancel(); var words = field.Text.Trim(); if (words.Length == 0) { typing.Clear(); ShowFinds([], ""); return; }
-        typing.Set(240, async () => { var mine = looking = new(); var all = await search.Look(words, mine.Token); if (mine.IsCancellationRequested) return; ShowFinds(all ?? [], all == null ? "Can't reach Yandex Music" : all.Count == 0 ? "Nothing found" : ""); });
+        isHasty = false; searchTip.Show(field.Text.Length == 0); looking?.Cancel(); var words = field.Text.Trim(); if (words.Length == 0) { typing.Clear(); answered = ""; ShowFinds([], ""); return; }
+        typing.Set(240, async () => { var mine = looking = new(); var all = await search.Look(words, mine.Token); if (mine.IsCancellationRequested) return; answered = words; ShowFinds(all ?? [], all == null ? "Can't reach Yandex Music" : all.Count == 0 ? "Nothing found" : ""); if (isHasty && found.Count > 0) Play(found[0]); isHasty = false; });
     }
+
+    /// <summary>What the rows on the page are the answer to. Enter before the answer to newer words plays the first one as soon as it's there.</summary>
+    string answered = ""; bool isHasty;
+    void PlayChosen() { if (field.Text.Trim() != answered) isHasty = true; else if (chosen < found.Count) Play(found[chosen]); }
 
     void ShowFinds(List<Found> all, string note)
     {
@@ -186,6 +190,9 @@ sealed partial class IslandWindow
     Found? coming;
     async void Play(Found f)
     {
+#if PROBE
+        if (Motion.Without.Contains("player")) { Console.WriteLine($"would play {f.Title} / {f.Detail}"); return; }
+#endif
         if (coming != null) return; var before = media.Track; if (media.IsPlaying && !f.IsArtist && before != null && before.Title == f.Title && f.Detail.StartsWith(before.Artist.Split(',')[0], StringComparison.OrdinalIgnoreCase)) { Turn(Page.Music); return; }
         coming = f; int n = found.IndexOf(f); Wait(n, true); bool played = media.IsPlaying;
         bool Heard() => media.IsPlaying && media.Track is { } t && (!played || t.Title != before?.Title || t.Artist != before.Artist);
@@ -230,7 +237,7 @@ sealed partial class IslandWindow
     void SearchKey(object sender, KeyEventArgs e)
     {
         if (state.Open != Page.Search) return;
-        if (e.Key == Key.Escape) Close(); else if (e.Key == Key.Down && chosen < found.Count - 1) Choose(chosen + 1); else if (e.Key == Key.Up && chosen > 0) Choose(chosen - 1); else if (e.Key == Key.Enter && chosen < found.Count) Play(found[chosen]); else return; e.Handled = true;
+        if (e.Key == Key.Escape) Close(); else if (e.Key == Key.Down && chosen < found.Count - 1) Choose(chosen + 1); else if (e.Key == Key.Up && chosen > 0) Choose(chosen - 1); else if (e.Key == Key.Enter) PlayChosen(); else return; e.Handled = true;
     }
 
     // Downloads on their way
