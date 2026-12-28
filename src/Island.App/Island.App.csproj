@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Islet</AssemblyName>
+    <RootNamespace>Island.App</RootNamespace>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="Exists('Assets/islet.ico')"><ApplicationIcon>Assets/islet.ico</ApplicationIcon></PropertyGroup>
+  <PropertyGroup Condition="'$(Probe)' == 'true'"><DefineConstants>$(DefineConstants);PROBE</DefineConstants></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Island.Core/Island.Core.csproj" /></ItemGroup>
+</Project>
