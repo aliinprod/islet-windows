@@ -36,7 +36,7 @@ sealed partial class App : Application
 
     static void Note(Exception? e)
     {
-        try { Directory.CreateDirectory(Folder); var file = Path.Combine(Folder, "errors.log"); if (new FileInfo(file) is { Exists: true, Length: > 200_000 }) File.Delete(file); File.AppendAllText(file, $"{DateTime.Now:u} {e}\n\n"); }
+        try { Directory.CreateDirectory(Folder); var file = Path.Combine(Folder, "errors.log"); if (new FileInfo(file) is { Exists: true, Length: > 200_000 }) File.Delete(file); File.AppendAllText(file, $"{DateTime.Now:u} Islet {About.Version} {e}\n\n"); }
         catch (Exception x) when (x is IOException or UnauthorizedAccessException) { }
     }
 

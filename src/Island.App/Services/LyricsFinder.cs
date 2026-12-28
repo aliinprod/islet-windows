@@ -11,7 +11,7 @@ sealed class LyricsFinder
     readonly HttpClient http = new() { BaseAddress = new("https://lrclib.net/api/"), Timeout = TimeSpan.FromSeconds(15) };
     readonly Dictionary<string, LyricSheet?> found = [];
 
-    public LyricsFinder() => http.DefaultRequestHeaders.UserAgent.ParseAdd("Islet/0.1");
+    public LyricsFinder() => http.DefaultRequestHeaders.UserAgent.ParseAdd("Islet/" + About.Version);
 
     public async Task<LyricSheet?> Find(Track track)
     {

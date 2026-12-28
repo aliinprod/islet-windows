@@ -17,7 +17,7 @@ sealed class WeatherStation
     public string? Trouble { get; private set; }
     public event Action? Changed;
 
-    public WeatherStation(Dispatcher ui) { http.DefaultRequestHeaders.UserAgent.ParseAdd("Islet/0.1"); timer = new(DispatcherPriority.Background, ui); timer.Tick += (_, _) => _ = Look(); }
+    public WeatherStation(Dispatcher ui) { http.DefaultRequestHeaders.UserAgent.ParseAdd("Islet/" + About.Version); timer = new(DispatcherPriority.Background, ui); timer.Tick += (_, _) => _ = Look(); }
 
     public static string? Guess => TimeZoneInfo.Local.HasIanaId ? Place.CityOf(TimeZoneInfo.Local.Id) : TimeZoneInfo.TryConvertWindowsIdToIanaId(TimeZoneInfo.Local.Id, RegionInfo.CurrentRegion.TwoLetterISORegionName, out var id) ? Place.CityOf(id) : null;
     public static bool IsFahrenheit => RegionInfo.CurrentRegion.TwoLetterISORegionName is "US" or "BS" or "BZ" or "KY" or "PW" or "LR";
@@ -47,7 +47,7 @@ sealed class SongSearch
 {
     public const int Most = 4;
     readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(8) };
-    public SongSearch() => http.DefaultRequestHeaders.UserAgent.ParseAdd("Islet/0.1");
+    public SongSearch() => http.DefaultRequestHeaders.UserAgent.ParseAdd("Islet/" + About.Version);
     static readonly Lazy<bool> isThere = new(() => { using var k = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey("yandexmusic"); return k != null; });
     public static bool IsThere => isThere.Value;
 

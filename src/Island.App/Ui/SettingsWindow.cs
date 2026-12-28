@@ -40,7 +40,7 @@ sealed class SettingsWindow : Window
             int n = i; var (name, icon) = Tabs[i]; var row = Look.Row(new Glyph(icon, 18, T.Text).Middle(), Look.Text(name, 14.5, T.Text, FontWeights.Medium).Margin(11, 0, 0, 1).Middle()); row.Width = 156;
             var t = new Tap(row, 178, 38, 10, null, T.Fill0, name, () => Go(n), true) { Deep = .98, Margin = new(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Left }; tabs.Add(t); list.Children.Add(t);
         }
-        var side = new Grid { Width = 200, HorizontalAlignment = HorizontalAlignment.Left, Children = { Look.Text("Settings", 13, T.Text, FontWeights.Medium, .78).At(0, 0).Margin(22, 20), new Grid { Margin = new(11, 58, 11, 0), Children = { pill, list } }, Look.Text("Islet 0.1", 12.5, T.Text, null, .78).Margin(22, 0, 0, 16) } }; ((FrameworkElement)side.Children[2]).VerticalAlignment = VerticalAlignment.Bottom;
+        var side = new Grid { Width = 200, HorizontalAlignment = HorizontalAlignment.Left, Children = { Look.Text("Settings", 13, T.Text, FontWeights.Medium, .78).At(0, 0).Margin(22, 20), new Grid { Margin = new(11, 58, 11, 0), Children = { pill, list } }, Look.Text("Islet " + About.Version, 12.5, T.Text, null, .78).Margin(22, 0, 0, 16) } }; ((FrameworkElement)side.Children[2]).VerticalAlignment = VerticalAlignment.Bottom;
 
         var right = new Grid { Margin = new(200, 0, 0, 0), Children = { new Border { Background = T.Pane, BorderBrush = T.Fill, BorderThickness = new(1, 0, 0, 0) } } };
         var quit = Tap.Pill(T, null, "Quit", () => QuitAsked?.Invoke(), 30, 15, 13, true);

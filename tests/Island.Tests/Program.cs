@@ -48,6 +48,7 @@ foreach (var (name, px) in new[] { ("white", Fill(new Rgb(250, 249, 246))), ("sk
 }
 Is("tone doesn't flip back and forth", Tint.ForIsland(Fill(new Rgb(150, 150, 150)), true).IsLight, true); Is("tone from the other side", Tint.ForIsland(Fill(new Rgb(150, 150, 150)), false).IsLight, false);
 
+Is("version", About.Version, "0.1");
 Is("call app", CallApps.NameOf(@"C:#Users#me#AppData#Local#Discord#app-1.0#Discord.exe"), "Discord"); Is("not a call", CallApps.NameOf(@"C:#Tools#recorder.exe"), null); Is("store app", CallApps.NameOf("MSTeams_8wekyb3d8bbwe"), "Microsoft Teams");
 Is("unfinished download", CaughtFiles.IsFinished("film.mkv.crdownload"), false); Is("finished", CaughtFiles.IsFinished("film.mkv"), true); Is("size", CaughtFiles.Size(2_400_000), "2.4 MB");
 var file = Path.Combine(Path.GetTempPath(), $"islet-{Guid.NewGuid():N}.json"); var pr = new Preferences { PinsLyrics = true, Player = "x" }; pr.Remember("a"); pr.Remember("b"); pr.Remember("a"); pr.Save(file);
