@@ -22,6 +22,7 @@ sealed partial class App : Application
     static int Main(string[] args)
     {
         if (args.Contains("--claude")) { ClaudeLine.PassOn(); return 0; }
+        if (args.Contains("--quit")) { Native.PostMessage(0xffff, Desktop.QuitMessage, 0, 0); return 0; }
 #if PROBE
         string name = @"Local\Islet.Test." + Environment.ProcessId;
 #else
@@ -49,7 +50,7 @@ sealed partial class App : Application
         island.SettingsAsked += OpenSettings; island.QuitAsked += Quit; island.PrefsChanged += PrefsChanged; island.SaveAsked += () => prefs.Save(PrefsFile); media.Seen += id => { prefs.Remember(id); prefs.Save(PrefsFile); };
         island.Show();
         watcher.Front += (full, max) => Dispatcher.BeginInvoke(() => island.Front(full, max)); watcher.Backdrop += light => Dispatcher.BeginInvoke(() => island.Backdrop(light)); watcher.Keyboard += (at, names, caps, byCaps) => Dispatcher.BeginInvoke(() => island.ShowKeyboard(at, names, caps, byCaps));
-        desktop.Clicked += OpenSettings; desktop.SettingsAsked += OpenSettings; desktop.MenuAsked += () => { Native.GetCursorPos(out var p); island.TrayMenu(p); }; desktop.PluggedIn += island.ShowPower; desktop.VolumeKey += VolumeKey;
+        desktop.Clicked += OpenSettings; desktop.SettingsAsked += OpenSettings; desktop.QuitAsked += Quit; desktop.MenuAsked += () => { Native.GetCursorPos(out var p); island.TrayMenu(p); }; desktop.PluggedIn += island.ShowPower; desktop.VolumeKey += VolumeKey;
         desktop.Locked += island.Locked; claude.Said += island.ClaudeSaid; claude.Start(Dispatcher); island.CelebrationChanged += () => settings?.Sync(); island.Weather.Changed += () => settings?.Sync();
         var settle = new Delay(); desktop.ScreenChanged += () => settle.Set(250, island.Place);
         sound.LevelChanged += () => { if (prefs.TakesVolumeKeys) island.ShowLevel(false); }; sound.OutputChanged += island.ShowOutput;

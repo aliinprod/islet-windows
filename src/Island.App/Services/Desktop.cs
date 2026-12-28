@@ -37,13 +37,18 @@ sealed class Desktop : IDisposable
     }
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern bool Shell_NotifyIcon(uint what, ref Icon icon);
     const uint TrayMessage = 0x8001; public static readonly uint OpenMessage = Native.RegisterWindowMessage("Islet.OpenSettings");
+#if PROBE
+    public static readonly uint QuitMessage = Native.RegisterWindowMessage("Islet.Test.Quit");
+#else
+    public static readonly uint QuitMessage = Native.RegisterWindowMessage("Islet.Quit");
+#endif
     static readonly uint TaskbarCreated = Native.RegisterWindowMessage("TaskbarCreated");
     static readonly uint[] Keys = [0xAF, 0xAE, 0xAD];
     readonly HwndSource window;
     Icon icon;
     bool hasKeys, wasCharging;
 
-    public event Action? Clicked, MenuAsked, SettingsAsked, ScreenChanged;
+    public event Action? Clicked, MenuAsked, SettingsAsked, ScreenChanged, QuitAsked;
     public event Action<int>? VolumeKey;
     public event Action<int>? PluggedIn;
     /// <summary>True when the PC is locked, false when somebody is back.</summary>
@@ -76,6 +81,7 @@ sealed class Desktop : IDisposable
         else if (msg == 0x218 && w == 10) { bool now = IsCharging(out var p); if (now && !wasCharging) PluggedIn?.Invoke(p); wasCharging = now; }
         else if (msg == 0x2B1 && (w == 7 || w == 8)) Locked?.Invoke(w == 7);
         else if (msg == OpenMessage) SettingsAsked?.Invoke();
+        else if (msg == QuitMessage) QuitAsked?.Invoke();
         else if (msg == TaskbarCreated) Shell_NotifyIcon(0, ref icon);
         return 0;
     }
