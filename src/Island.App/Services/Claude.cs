@@ -35,7 +35,7 @@ sealed class ClaudeLine : IDisposable
     {
         try
         {
-            var was = Read(); if (was == null && !on) return true; var now = ClaudeHooks.Change(was, Environment.ProcessPath!, on); if (now == null) return false;
+            var was = Read(); if (!on && was?.Contains("Islet.exe", StringComparison.OrdinalIgnoreCase) != true) return true; var now = ClaudeHooks.Change(was, Environment.ProcessPath!, on); if (now == null) return false;
             if (was != null) File.Copy(Settings, Settings + ".islet-backup", true); File.WriteAllText(Settings + ".islet-new", now); File.Move(Settings + ".islet-new", Settings, true); return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }

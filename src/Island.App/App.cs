@@ -22,6 +22,7 @@ sealed partial class App : Application
     static int Main(string[] args)
     {
         if (args.Contains("--claude")) { ClaudeLine.PassOn(); return 0; }
+        if (args.Contains("--goodbye")) return ClaudeLine.Turn(false) ? 0 : 1;
         if (args.Contains("--quit")) { Native.PostMessage(0xffff, Desktop.QuitMessage, 0, 0); return 0; }
 #if PROBE
         string name = @"Local\Islet.Test." + Environment.ProcessId;
