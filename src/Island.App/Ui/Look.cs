@@ -153,12 +153,15 @@ class Tap : Button
         AutomationProperties.SetName(this, name); Click += (_, e) => { e.Handled = true; click(); };
     }
 
+    bool isChosen;
+    /// <summary>Looks as if pointed at, for the arrow keys.</summary>
+    public bool IsChosen { get => isChosen; set { if (value == isChosen) return; isChosen = value; hover.To(value || IsMouseOver ? 1 : 0, Move.Still, true); } }
     public double Deep { get; set; } = .94;
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
         if (hover == null) return;
-        if (e.Property == IsMouseOverProperty) hover.To(IsMouseOver ? 1 : 0, Move.Still, true);
+        if (e.Property == IsMouseOverProperty) hover.To(IsMouseOver || isChosen ? 1 : 0, Move.Still, true);
         if (e.Property == IsPressedProperty) press.To(IsPressed ? Deep : 1, IsPressed ? Move.Still : Move.Press);
     }
 

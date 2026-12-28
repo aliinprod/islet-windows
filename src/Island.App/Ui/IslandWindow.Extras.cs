@@ -170,11 +170,16 @@ sealed partial class IslandWindow
 
     /// <summary>What the rows on the page are the answer to. Enter before the answer to newer words plays the first one as soon as it's there.</summary>
     string answered = ""; bool isHasty;
-    void PlayChosen() { if (field.Text.Trim() != answered) isHasty = true; else if (chosen < found.Count) Play(found[chosen]); }
+    void PlayChosen()
+    {
+        if (field.Text.Trim() != answered) isHasty = true; else if (chosen < found.Count) Play(found[chosen]);
+        else if (shortcuts.IsVisible && shortcuts.Children.OfType<Tap>().FirstOrDefault(t => t.IsChosen) is { } t) Play((((Found, Grid))t.Tag).Item1);
+    }
+    void ChooseShortcut(int n) { for (int i = 0; i < shortcuts.Children.Count; i++) ((Tap)shortcuts.Children[i]).IsChosen = i == n; }
 
     void ShowFinds(List<Found> all, string note)
     {
-        found = all; chosen = 0; searchNote.Text = note; searchNote.Show(all.Count == 0 && note != ""); shortcuts.Show(all.Count == 0 && note == ""); finds.Children.Clear(); var end = looking?.Token ?? default;
+        found = all; chosen = 0; ChooseShortcut(-1); searchNote.Text = note; searchNote.Show(all.Count == 0 && note != ""); shortcuts.Show(all.Count == 0 && note == ""); finds.Children.Clear(); var end = looking?.Token ?? default;
         foreach (var f in all)
         {
             var picture = new Border { Width = 32, Height = 32, CornerRadius = new(f.IsArtist ? 16 : 7), Background = Theme.Fill2, Child = new Glyph("note", 17, Theme.Text) { Opacity = .6 } }; var words = Look.Column(Look.Text(f.Title, 14, Theme.Text, FontWeights.SemiBold), Look.Text(f.Detail, 12.5, Theme.Text, null, .78)); words.Width = 316;
@@ -237,7 +242,8 @@ sealed partial class IslandWindow
     void SearchKey(object sender, KeyEventArgs e)
     {
         if (state.Open != Page.Search) return;
-        if (e.Key == Key.Escape) Close(); else if (e.Key == Key.Down && chosen < found.Count - 1) Choose(chosen + 1); else if (e.Key == Key.Up && chosen > 0) Choose(chosen - 1); else if (e.Key == Key.Enter) PlayChosen(); else return; e.Handled = true;
+        if (field.Text.Length == 0 && shortcuts.IsVisible && e.Key is (Key.Down or Key.Left or Key.Right or Key.Up)) ChooseShortcut(e.Key switch { Key.Up => -1, Key.Right => 1, Key.Left => 0, _ => Math.Max(0, shortcuts.Children.OfType<Tap>().ToList().FindIndex(t => t.IsChosen)) });
+        else if (e.Key == Key.Escape) Close(); else if (e.Key == Key.Down && chosen < found.Count - 1) Choose(chosen + 1); else if (e.Key == Key.Up && chosen > 0) Choose(chosen - 1); else if (e.Key == Key.Enter) PlayChosen(); else return; e.Handled = true;
     }
 
     // Downloads on their way
