@@ -6,14 +6,20 @@ namespace Island.App.Services;
 
 static class Startup
 {
-    const string Run = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    const string Run = @"Software\Microsoft\Windows\CurrentVersion\Run", Approved = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+    static string Line => $"\"{Environment.ProcessPath}\"";
+
+    /// <summary>Task Manager can switch a startup app off as well. It leaves the app in the list and puts an odd number here.</summary>
+    static bool IsHeldBack { get { using var k = Registry.CurrentUser.OpenSubKey(Approved); return k?.GetValue("Islet") is byte[] { Length: > 0 } b && (b[0] & 1) == 1; } }
+
     public static bool IsOn
     {
-        get { using var k = Registry.CurrentUser.OpenSubKey(Run); return k?.GetValue("Islet") is string; }
+        get { using var k = Registry.CurrentUser.OpenSubKey(Run); return k?.GetValue("Islet") is string line && line.Equals(Line, StringComparison.OrdinalIgnoreCase) && !IsHeldBack; }
         set
         {
             using var k = Registry.CurrentUser.CreateSubKey(Run);
-            if (value) k.SetValue("Islet", $"\"{Environment.ProcessPath}\""); else k.DeleteValue("Islet", false);
+            if (!value) { k.DeleteValue("Islet", false); return; }
+            k.SetValue("Islet", Line); if (IsHeldBack) { using var held = Registry.CurrentUser.OpenSubKey(Approved, true); held?.DeleteValue("Islet", false); }
         }
     }
 }
