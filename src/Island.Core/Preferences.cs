@@ -32,8 +32,15 @@ public sealed class Preferences
 
     public static Preferences Load(string path)
     {
-        try { return File.Exists(path) ? JsonSerializer.Deserialize<Preferences>(File.ReadAllText(path)) ?? new() : new() { IsNew = true }; }
-        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException) { return new(); }
+        try { return File.Exists(path) ? (JsonSerializer.Deserialize<Preferences>(File.ReadAllText(path)) ?? new()).Mended() : new() { IsNew = true }; }
+        catch (JsonException) { try { File.Copy(path, path + ".broken", true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } return new(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return new(); }
+    }
+
+    Preferences Mended()
+    {
+        Size = Math.Clamp(Size, 0, 2); if (string.IsNullOrWhiteSpace(Player)) Player = null; if (string.IsNullOrWhiteSpace(City)) City = null;
+        KnownPlayers = [.. (KnownPlayers ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Distinct()]; Shelf = [.. (Shelf ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Distinct()]; return this;
     }
 
     public void Save(string path)
