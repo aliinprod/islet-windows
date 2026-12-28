@@ -22,6 +22,8 @@ sealed class Media(Dispatcher ui)
 
     public event Action? Changed;
     public event Action? CoverChanged;
+    /// <summary>Somebody jumped to another place in the song.</summary>
+    public event Action? Moved;
     public event Action<string>? Seen;
     public Track? Track { get; private set; }
     public BitmapSource? Cover { get; private set; }
@@ -105,12 +107,14 @@ sealed class Media(Dispatcher ui)
             double length = (line.EndTime - line.StartTime).TotalSeconds, age = (DateTimeOffset.Now - line.LastUpdatedTime).TotalSeconds;
             if (length > 0 || line.Position > TimeSpan.Zero)
             {
-                at = line.Position.TotalSeconds + (IsPlaying && age is > 0 and < 36000 ? age * rate : 0); since = Stopwatch.GetTimestamp();
+                MoveTo(line.Position.TotalSeconds + (IsPlaying && age is > 0 and < 36000 ? age * rate : 0));
             }
             if (Track != null && length > 0 && Math.Abs(length - Track.Length) > .5) { Track = Track with { Length = length }; Changed?.Invoke(); }
         }
         catch (Exception e) when (e is System.Runtime.InteropServices.COMException) { }
     }
+
+    void MoveTo(double seconds) { bool far = Math.Abs(seconds - Position) > 1.2; at = seconds; since = Stopwatch.GetTimestamp(); if (far) Moved?.Invoke(); }
 
     async Task ReadTrack()
     {
@@ -152,6 +156,7 @@ sealed class Media(Dispatcher ui)
     }
 
 #if PROBE
+    public void Jump(double seconds) => MoveTo(seconds);
     public void Pretend(Track? track, bool plays, double position)
     {
         manager = null; session = null; turn++; Track = track; IsPlaying = plays; at = position; since = Stopwatch.GetTimestamp(); CanSeek = true; Changed?.Invoke(); CoverChanged?.Invoke();

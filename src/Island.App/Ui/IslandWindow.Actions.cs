@@ -28,7 +28,7 @@ sealed partial class IslandWindow
     {
         watcher.IsNear = p => Math.Abs(p.X - (screen.Left + screen.Width / 2)) < 480 * scale && p.Y >= screen.Top && p.Y - screen.Top < 460 * scale;
         watcher.Moved += (p, drags) => { latest = p; latestDrags = drags; if (posted) return; posted = true; Dispatcher.BeginInvoke(DispatcherPriority.Input, () => { posted = false; Pointer((latest.X - screen.Left - screen.Width / 2.0) / scale, (latest.Y - screen.Top) / scale, latestDrags); }); };
-        beat.Tick += (_, _) => Beat(); swing.Tick += (_, _) => Swing(); media.Changed += TrackChanged; media.CoverChanged += ShowCover;
+        beat.Tick += (_, _) => Beat(); swing.Tick += (_, _) => Swing(); media.Changed += TrackChanged; media.CoverChanged += ShowCover; media.Moved += () => { if (state.Open == Page.Music && !scrub.IsDragging) { ShowTime(media.Position); board.Follow(media.Position); } };
         root.MouseLeftButtonDown += Press; root.MouseMove += Drag; root.MouseLeftButtonUp += Release; root.LostMouseCapture += (_, _) => { if (state.Pull != null) EndPull(); pressed = false; };
         root.MouseRightButtonUp += (_, e) => { e.Handled = true; hover.Clear(); ShowMenu(); };
         DragOver += Over; DragEnter += Over; DragLeave += (_, _) => { if (state.Drop is Zone.Share or Zone.Shelf) { state.Drop = Zone.None; Render(Move.Flash); } }; Drop += Take;

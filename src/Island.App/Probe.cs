@@ -67,6 +67,7 @@ static class Probe
                             case "onlypause": if (media.IsPlaying) media.Toggle(); break;
                             case "next": media.Next(); break;
                             case "seek": media.Seek(double.Parse(a)); break;
+                            case "jump": media.Jump(double.Parse(a)); break;
                             case "players": Say("players: " + string.Join(", ", prefs.KnownPlayers.Select(id => Shell.App(id)).Select(x => x.Name + (x.Icon == null ? " (no icon)" : " (icon)")))); break;
                             case "lyrics": var w = a.Split('|'); _ = new LyricsFinder().Find(new(w[0], w[1], w[2], double.Parse(w[3]), "")).ContinueWith(r => Say($"lyrics for {w[0]}: {(r.Result.Sheet is { } l ? l.Lines.Count + " timed lines" : "none")}")); break;
                             case "outputs": Say("sound outputs: " + sound.Outputs().Count + ", level " + (sound.Level > 0 ? "read" : "0")); break;
