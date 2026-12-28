@@ -17,6 +17,10 @@ static class Probe
 {
     const string Song = "[00:06.00]Last lights along the avenue\n[00:11.00]Every window humming low\n[00:16.00]The driver nods, he knows my stop\n[00:21.50]And I know where the late roads go\n[00:27.00]\n[00:31.00]Take the long way, night bus\n[00:36.00]Nobody is waiting up\n[00:41.00]City folds behind the glass\n[00:46.00]Cold tea in a paper cup\n[00:51.00]Take the long way, night bus\n[00:56.00]Leave the morning where it is\n[01:01.00]\n[01:06.00]Rain is drawing on the window";
 
+    [System.Runtime.InteropServices.DllImport("psapi.dll")] static extern bool GetProcessMemoryInfo(nint process, [System.Runtime.InteropServices.Out] byte[] all, int size);
+    /// <summary>What Task Manager shows as the memory of an app.</summary>
+    static long Shown(Process p) { var all = new byte[96]; BitConverter.TryWriteBytes(all, 96); return GetProcessMemoryInfo(p.Handle, all, 96) ? BitConverter.ToInt64(all, 80) >> 20 : -1; }
+
     public static void Start(App app, IslandWindow island, Media media, Preferences prefs, Sound sound, Func<SettingsWindow> settings, Action changed)
     {
         if (!Console.IsInputRedirected) return; if (Environment.GetCommandLineArgs().Contains("--alone")) island.Sheet = LyricSheet.Parse(Song); var ui = island.Dispatcher; SettingsWindow? open = null;
@@ -50,6 +54,9 @@ static class Probe
                                 me.Refresh(); double secs = Stopwatch.GetElapsedTime(at).TotalSeconds, used = (me.TotalProcessorTime - cpu).TotalSeconds / secs * 100; var f = Motion.Log!.Skip(1).Order().ToList(); Motion.Log = null;
                                 Say($"{a}: cpu {used:0.0}% of a core, private {me.PrivateMemorySize64 >> 20} MB, working {me.WorkingSet64 >> 20} MB" + (f.Count > 5 ? $", frames {f.Count}, median {f[f.Count / 2]:0.0} ms, p95 {f[(int)(f.Count * .95)]:0.0}, max {f[^1]:0.0}, slow {Motion.Slow.Count}: {string.Join(" ", Motion.Slow.Take(14))}" : ", no animation")); break;
                             case "pref": var q = a.Split(' '); typeof(Preferences).GetProperty(q[0])!.SetValue(prefs, q[1] == "on"); changed(); break;
+                            case "mem":
+                                me.Refresh(); Say($"{a}: {Shown(me)} MB in Task Manager, private {me.PrivateMemorySize64 >> 20} MB, .NET {GC.GetTotalMemory(false) >> 20} MB, threads {me.Threads.Count}, handles {me.HandleCount}"); break;
+
                             case "setvol": sound.Level = double.Parse(a, CultureInfo.InvariantCulture); break;
                             case "size": prefs.Size = int.Parse(a); changed(); break;
                             case "vol": Say($"{a}: volume {sound.Level * 100:0}"); break;
