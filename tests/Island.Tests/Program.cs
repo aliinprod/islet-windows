@@ -48,6 +48,9 @@ foreach (var (name, px) in new[] { ("white", Fill(new Rgb(250, 249, 246))), ("sk
 }
 Is("tone doesn't flip back and forth", Tint.ForIsland(Fill(new Rgb(150, 150, 150)), true).IsLight, true); Is("tone from the other side", Tint.ForIsland(Fill(new Rgb(150, 150, 150)), false).IsLight, false);
 
+string Lrc(string words, string length) => $$"""{"duration":{{length}},"syncedLyrics":{{(words == "" ? "null" : $"\"[00:01.00]{words}\"")}}}""";
+Is("lyrics of one song", LyricSheet.FromSong(Lrc("hello there", "200"))!.Lines[0].Text, "hello there"); Is("a song without lyrics", LyricSheet.FromSong(Lrc("", "200")), null); Is("no answer at all", (LyricSheet.FromSong("<html>"), LyricSheet.FromSearch("<html>", 200), LyricSheet.FromSearch("{}", 200)), (null, null, null));
+Is("the closest length wins", LyricSheet.FromSearch($"[{Lrc("far", "203")},{Lrc("", "200")},{Lrc("near", "201.5")},{Lrc("other", "260")}]", 200)!.Lines[0].Text, "near"); Is("another recording isn't taken", LyricSheet.FromSearch($"[{Lrc("live", "206")},5,null]", 200), null);
 Is("version", About.Version, "0.1");
 Is("call app", CallApps.NameOf(@"C:#Users#me#AppData#Local#Discord#app-1.0#Discord.exe"), "Discord"); Is("not a call", CallApps.NameOf(@"C:#Tools#recorder.exe"), null); Is("store app", CallApps.NameOf("MSTeams_8wekyb3d8bbwe"), "Microsoft Teams");
 Is("unfinished download", CaughtFiles.IsFinished("film.mkv.crdownload"), false); Is("finished", CaughtFiles.IsFinished("film.mkv"), true); Is("size", CaughtFiles.Size(2_400_000), "2.4 MB");

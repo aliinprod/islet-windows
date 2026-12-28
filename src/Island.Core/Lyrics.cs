@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Island.Core;
@@ -41,6 +42,23 @@ public sealed partial class LyricSheet(IReadOnlyList<LyricLine> lines)
         }
         return lines.Any(l => l.Text.Length > 0) ? new(lines) : null;
     }
+
+    /// <summary>Reads what lrclib.net tells about one song.</summary>
+    public static LyricSheet? FromSong(string json) { try { using var all = JsonDocument.Parse(json); return Read(all.RootElement); } catch (JsonException) { return null; } }
+
+    /// <summary>Of the songs lrclib.net found, the one with lyrics whose length is closest. A few seconds off is a different recording.</summary>
+    public static LyricSheet? FromSearch(string json, double length)
+    {
+        try
+        {
+            using var all = JsonDocument.Parse(json); if (all.RootElement.ValueKind != JsonValueKind.Array) return null;
+            return all.RootElement.EnumerateArray().Select(e => (Song: e, Off: e.ValueKind == JsonValueKind.Object && e.TryGetProperty("duration", out var d) && d.ValueKind == JsonValueKind.Number ? Math.Abs(d.GetDouble() - length) : double.MaxValue))
+                .Where(s => s.Off <= 4).OrderBy(s => s.Off).Select(s => Read(s.Song)).FirstOrDefault(s => s != null);
+        }
+        catch (JsonException) { return null; }
+    }
+
+    static LyricSheet? Read(JsonElement e) => e.ValueKind == JsonValueKind.Object && e.TryGetProperty("syncedLyrics", out var text) && text.ValueKind == JsonValueKind.String ? Parse(text.GetString()) : null;
 
     public int IndexAt(double seconds)
     {
